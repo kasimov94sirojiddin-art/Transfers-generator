@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мульти-Генератор... Текста Трансферов</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+        .container {
+            display: flex;
+            gap: 20px;
+            max-width: 1300px;
+            margin: 0 auto;
+        }
+        .panel {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        .preview {
+            flex: 1;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            max-height: 90vh;
+        }
+        h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+        }
+        .form-group {
+            margin-bottom: 12px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            font-size: 13px;
+            color: #555;
+        }
+        .form-group input[type="text"], select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
+        select {
+            background-color: #ebf3f9;
+            font-weight: bold;
+            border: 2px solid #3498db;
+        }
+        .checkbox-group {
+            background: #eef2f7;
+            padding: 10px;
+            border-radius: 4px;
+            margin-bottom: 10px;
+        }
+        .checkbox-group label {
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+        /* ИЗМЕНЕНИЕ: Установлен шрифт sans-serif для выводимого текста */
+        #output-text {
+            width: 100%;
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            resize: none;
+            background-color: #fafafa;
+        }
+        #output-text:focus {
+            background-color: #fff;
+            border-color: #3498db;
+            outline: none;
+        }
+        .btn-copy {
+            background-color: #27ae60;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-bottom: 15px;
+            transition: background 0.2s;
+        }
+        .btn-copy:hover {
+            background-color: #219653;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- ЛЕВАЯ ПАНЕЛЬ: УПРАВЛЕНИЕ -->
+    <div class="panel">
+        <h3>Выбор направления</h3>
+        <div class="form-group">
+            <label>Маршрут трансфера:</label>
+            <select id="routeSelect" onchange="changeRoute()">
+                <option value="tash_sam">Ташкент -> Самарканд (Сомса в Джизаке)</option>
+                <option value="bukh_sam">Бухара -> Самарканд (Гиждуван и Рабат-и Малик)</option>
+                <option value="khiva_bukh">Хива -> Бухара (Пустыня Кызылкум)</option>
+                <option value="nukus_urg">Нукус -> Ургенч (Крепость Чилпык-Кала)</option>
+            </select>
+        </div>
+
+        <h3>Параметры письма</h3>
+        
+        <div class="form-group">
+            <label>Имя клиента:</label>
+            <input type="text" id="clientName" value="Sandra Perez">
+        </div>
+        
+        <div class="form-group">
+            <label>Кол-во человек:</label>
+            <input type="text" id="paxCount" value="2">
+        </div>
+        
+        <div class="form-group">
+            <label>Тип авто (в тексте):</label>
+            <input type="text" id="carTypeLower" value="sedan">
+        </div>
+
+        <div class="form-group">
+            <label>Откуда (Город):</label>
+            <input type="text" id="fromCity" value="Tashkent">
+        </div>
+
+        <div class="form-group">
+            <label>Куда (Город):</label>
+            <input type="text" id="toCity" value="Samarkand">
+        </div>
+
+        <div class="form-group">
+            <label>Детали маршрута (Км, Часы):</label>
+            <input type="text" id="routeDetails" value="Tashkent - Samarkand (310km 4h)">
+        </div>
+
+        <div class="form-group">
+            <label>Дата поездки:</label>
+            <input type="text" id="tripDate" value="1st May, (Friday)">
+        </div>
+
+        <div class="form-group">
+            <label>Время сбора:</label>
+            <input type="text" id="pickupTime" value="09:00">
+        </div>
+
+        <div class="form-group">
+            <label>Место сбора:</label>
+            <input type="text" id="pickupPlace" value="your hotel in Tashkent">
+        </div>
+
+        <div class="form-group">
+            <label>Место высадки:</label>
+            <input type="text" id="dropoffPlace" value="your hotel in Samarkand">
+        </div>
+
+        <div class="form-group">
+            <label>Тип авто (Детали):</label>
+            <input type="text" id="carTypeCapital" value="Sedan">
+        </div>
+
+        <div class="form-group">
+            <label>Багаж:</label>
+            <input type="text" id="baggage" value="2">
+        </div>
+
+        <div class="form-group">
+            <label>Цена (USD):</label>
+            <input type="text" id="price" value="170">
+        </div>
+
+        <h3>Включение блоков текста</h3>
+        
+        <div class="checkbox-group" id="chevroletGroup">
+            <label>
+                <input type="checkbox" id="showVehicles" checked> 
+                Включить блок машин Chevrolet
+            </label>
+        </div>
+
+        <div class="checkbox-group" id="bukharaHotelGroup" style="display:none;">
+            <label>
+                <input type="checkbox" id="showBukharaLobby" checked> 
+                Включить абзац "pick you up directly from your hotel lobby..."
+            </label>
+        </div>
+
+        <div class="checkbox-group">
+            <label>
+                <input type="checkbox" id="showHotelRequest" checked> 
+                Запрос названий отелей ("Could you please provide...")
+            </label>
+        </div>
+
+        <div class="checkbox-group">
+            <label>
+                <input type="checkbox" id="showPS" checked> 
+                Включить примечание PS (OrexCA)
+            </label>
+        </div>
+    </div>
+
+    <!-- ПРАВАЯ ПАНЕЛЬ: РЕЗУЛЬТАТ -->
+    <div class="preview">
+        <h3>Готовый текст письма (можно редактировать прямо здесь)</h3>
+        <button class="btn-copy" onclick="copyText()">Скопировать текст</button>
+        <textarea id="output-text" oninput="isManualEditing = true;"></textarea>
+    </div>
+</div>
+
+<script>
+    // Флаг ручного редактирования правого поля
+    let isManualEditing = false;
+
+    // Настройки по умолчанию для каждого маршрута
+    const routeData = {
+        tash_sam: {
+            client: "Sandra Perez", from: "Tashkent", to: "Samarkand", route: "Tashkent - Samarkand (310km 4h)",
+            date: "1st May, (Friday)", time: "09:00", pick: "your hotel in Tashkent", drop: "your hotel in Samarkand",
+            pax: "2", bag: "2", price: "170", car: "sedan", carCap: "Sedan"
+        },
+        bukh_sam: {
+            client: "Wolfgang", from: "Bukhara", to: "Samarkand", route: "Bukhara-Samarkand (280km 5h)",
+            date: "3rd June, (Wednesday)", time: "09:00", pick: "your hotel in Bukhara", drop: "your hotel in Samarkand",
+            pax: "2", bag: "2", price: "170", car: "sedan", carCap: "Sedan"
+        },
+        khiva_bukh: {
+            client: "Venkat Girish", from: "Khiva", to: "Bukhara", route: "Khiva - Bukhara (450km 8h)",
+            date: "4th May, (Monday)", time: "09:00", pick: "your hotel in Khiva", drop: "your hotel in Bukhara",
+            pax: "2", bag: "2", price: "180", car: "sedan", carCap: "Sedan"
+        },
+        nukus_urg: {
+            client: "Inkina", from: "Nukus", to: "Urgench", route: "Nukus - Urgench (170km 3h)",
+            date: "12th May, (Tuesday)", time: "09:00", pick: "your hotel in Nukus", drop: "Urgench train station",
+            pax: "2", bag: "2", price: "120", car: "sedan", carCap: "Sedan"
+        }
+    };
+
+    // Функция переключения маршрутов
+    function changeRoute() {
+        isManualEditing = false;
+        const selectedRoute = document.getElementById('routeSelect').value;
+        const data = routeData[selectedRoute];
+
+        document.getElementById('clientName').value = data.client;
+        document.getElementById('fromCity').value = data.from;
+        document.getElementById('toCity').value = data.to;
+        document.getElementById('routeDetails').value = data.route;
+        document.getElementById('tripDate').value = data.date;
+        document.getElementById('pickupTime').value = data.time;
+        document.getElementById('pickupPlace').value = data.pick;
+        document.getElementById('dropoffPlace').value = data.drop;
+        document.getElementById('paxCount').value = data.pax;
+        document.getElementById('baggage').value = data.bag;
+        document.getElementById('price').value = data.price;
+        document.getElementById('carTypeLower').value = data.car;
+        document.getElementById('carTypeCapital').value = data.carCap;
+
+        document.getElementById('chevroletGroup').style.display = (selectedRoute === 'tash_sam') ? 'block' : 'none';
+        document.getElementById('bukharaHotelGroup').style.display = (selectedRoute === 'bukh_sam') ? 'block' : 'none';
+
+        generateText();
+    }
+
+    // Основная функция генерации текста
+    function generateText() {
+        if (isManualEditing) return;
+
+        const route = document.getElementById('routeSelect').value;
+        
+        const clientName = document.getElementById('clientName').value;
+        const paxCount = document.getElementById('paxCount').value;
+        const carTypeLower = document.getElementById('carTypeLower').value;
+        const fromCity = document.getElementById('fromCity').value;
+        const toCity = document.getElementById('toCity').value;
+        const routeDetails = document.getElementById('routeDetails').value;
+        const tripDate = document.getElementById('tripDate').value;
+        const pickupTime = document.getElementById('pickupTime').value;
+        const pickupPlace = document.getElementById('pickupPlace').value;
+        const dropoffPlace = document.getElementById('dropoffPlace').value;
+        const carTypeCapital = document.getElementById('carTypeCapital').value;
+        const baggage = document.getElementById('baggage').value;
+        const price = document.getElementById('price').value;
+
+        const showVehicles = document.getElementById('showVehicles').checked;
+        const showBukharaLobby = document.getElementById('showBukharaLobby').checked;
+        const showHotelRequest = document.getElementById('showHotelRequest').checked;
+        const showPS = document.getElementById('showPS').checked;
+
+        let text = `Dear ${clientName},\n\n`;
+        text += `Thank you for your email and your interest in our service.\n\n`;
+        
+        // МОДИФИКАЦИЯ: Города подставляются динамически из полей ввода
+        text += `We would be glad to arrange a road transfer for ${paxCount} persons by ${carTypeLower} type car from ${fromCity} to ${toCity}.\n\n`;
+
+        if (route === 'tash_sam') {
+            // МОДИФИКАЦИЯ: Подстановка динамических городов в текст описания
+            text += `Enjoy a seamless and comfortable journey between two of Uzbekistan’s most iconic cities with our private transfer service from ${fromCity} to ${toCity} . Your journey will be handled by an experienced, professional driver, ensuring a smooth ride throughout the trip.\n`;
+            text += `Along the way, your journey can be enriched with a delightful culinary stop in the Jizzakh region, renowned across Uzbekistan for its exceptional somsa. This is not just a quick snack, but a true gastronomic experience deeply rooted in local traditions.Jizzakh somsa is famous for its generous size, crispy golden crust, and incredibly juicy filling made from tender meat, onions, and aromatic spices. Baked in a traditional clay oven (tandoor), it has a distinctive smoky flavor and rich texture that sets it apart from any other variety you may have tried.We will be happy to arrange a convenient stop at a trusted local spot, where you can enjoy this freshly baked specialty in an authentic setting. It’s a perfect opportunity to stretch your legs, experience a taste of regional culture, and make your journey even more memorable.This small pause along the road often becomes a highlight of the trip - a simple yet unforgettable moment that connects you with the true flavors of Uzbekistan. The service is door-to-door: the driver will pick you up from your hotel in ${fromCity} and drop you off exactly at your address in ${toCity}\n\n`;
+        } 
+        else if (route === 'bukh_sam') {
+            // МОДИФИКАЦИЯ: Подстановка динамических городов в текст описания
+            text += `You travel at your own pace with a dedicated driver, enjoying the comfort of a private vehicle and the freedom to explore hidden gems along the historic Great Silk Road: Gijduvan (The Gateway of Artisans): Located just 45 km from ${fromCity}, this town is the heart of Uzbek ceramics. You will stop at a world-renowned ceramics school where you can witness master potters at work. It’s a rare chance to see a centuries-old tradition that has been passed down through seven generations. Rabat-i Malik (A Glimpse into the 11th Century): After another 55 km, you will reach the majestic ruins of the Rabat-i Malik Caravanserai. This was once a grand "hotel" for Silk Road merchants. Right across the road, you’ll see the Sardoba, an ingenious ancient water reservoir. These sites offer some of the most unique photo opportunities in the region.\n`;
+            text += `This door-to-door service eliminates the stress of navigating stations and managing luggage. `;
+            if (showBukharaLobby) {
+                text += `We will pick you up directly from your hotel lobby in ${fromCity} and drop you off at your hotel doorstep in ${toCity}, arriving refreshed and ready to explore.`;
+            }
+            text += `\n\n`;
+        } 
+        else if (route === 'khiva_bukh') {
+            // МОДИФИКАЦИЯ: Подстановка динамических городов в текст описания
+            text += `This is a long but very interesting journey through the Kyzylkum Desert, and we want to make it as comfortable as possible for you.\n`;
+            text += `The price includes a professional driver who knows the desert road very well and ensures a safe and comfortable trip. You will travel in a clean car with air conditioning, which is very important in the hot desert climate. You can make photo stops near the Amu Darya River and at the best desert viewpoints. There will also be rest stops at good roadside cafes where you can have tea and lunch.\n`;
+            text += `The service is door-to-door: the driver will pick you up from ${pickupPlace} and drop you off exactly at your address in ${toCity}. Since there is only one cafe on the way, you might want to consider preparing a packed lunch before this trip.\n\n`;
+        } 
+        else if (route === 'nukus_urg') {
+            text += `Travel comfortably in a private air-conditioned ${carTypeLower} and enjoy a smooth and relaxing journey. On the way, you will stop at the ancient fortress of Shilpik Kala — an impressive historical monument from the Zoroastrian period, offering beautiful panoramic views over the Amu Darya plains and great photo opportunities. Turn your transfer into a pleasant travel experience that combines comfort, history, and amazing landscapes.\n\n`;
+        }
+
+        if (showHotelRequest) {
+            // МОДИФИКАЦИЯ: Подстановка динамических городов в текст запроса отелей
+            text += `Could you please provide the name of your hotel in ${fromCity} and ${toCity}? This will help our driver find the exact location easily.\n\n`;
+        }
+
+        text += `Trip Details:\n`;
+        // МОДИФИКАЦИЯ: Теперь строка деталей полностью привязана к переменной routeDetails
+        text += `Route: ${routeDetails}\n`;
+        text += `Date: ${tripDate}\n`;
+        text += `Pick-up time: ${pickupTime}\n`;
+        text += `Pick-up place: ${pickupPlace}\n`;
+        text += `Drop-off place: ${dropoffPlace}\n`;
+        text += `Vehicle type: ${carTypeCapital} with AC, equipped with seat belts.\n`;
+        text += `Number of passengers: ${paxCount} persons\n`;
+        text += `Baggage: ${baggage} bags\n`;
+        text += `Price and payment: ${price} USD.\n\n`;
+
+        if (route === 'tash_sam' && showVehicles) {
+            text += `Transportation will be provided in one of the following Chevrolet vehicle types, depending on availability on the day of booking: Lacetti, Cobalt, Epica, or Onix.\n\n`;
+        }
+
+        text += `To confirm your booking we require prepayment. It can be made online by Visa/Mastercard. We will send a link (card processing fee of 3% will be covered by our company).\n\n`;
+        text += `Please do not hesitate to contact me if you have any questions. Thank you and kindly waiting for your reply.\n`;
+
+        if (showPS) {
+            text += `\nPS: OrexCA, is a related company to Advantour (from 2019), specializing in organizing private tours and travel services in Uzbekistan.\n`;
+        }
+
+        document.getElementById('output-text').value = text;
+    }
+
+    function copyText() {
+        const outputText = document.getElementById('output-text');
+        outputText.select();
+        outputText.setSelectionRange(0, 99999);
+        navigator.clipboard.writeText(outputText.value);
+        
+        const btn = document.querySelector('.btn-copy');
+        const originalText = btn.innerText;
+        btn.innerText = 'Успешно скопировано! ✓';
+        setTimeout(() => { btn.innerText = originalText; }, 1200);
+    }
+
+    // Автоматическое связывание двух полей типов авто
+    document.getElementById('carTypeLower').addEventListener('input', function() {
+        const value = this.value;
+        if (value.length > 0) {
+            document.getElementById('carTypeCapital').value = value.charAt(0).toUpperCase() + value.slice(1);
+        } else {
+            document.getElementById('carTypeCapital').value = '';
+        }
+    });
+
+    // Добавление слушателей для всех полей ввода (input, select, checkbox), чтобы обновление происходило мгновенно
+    const inputElements = document.querySelectorAll('input, select');
+    inputElements.forEach(elem => {
+        elem.addEventListener('input', () => {
+            isManualEditing = false;
+            generateText();
+        });
+        elem.addEventListener('change', () => {
+            isManualEditing = false;
+            generateText();
+        });
+    });
+
+    window.onload = generateText;
+</script>
+
+</body>
+</html>
